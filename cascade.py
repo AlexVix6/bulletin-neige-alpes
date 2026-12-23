@@ -3,7 +3,7 @@
 Temperatures horaires d'Open-Meteo corrigees par la station Meteo-France la plus pertinente (ecart sur 15 jours, plafonne a +/- 5 C,
 pondere par la distance et l'altitude). Pas de statut « forme » : un calcul de temperature ne dit ni l'epaisseur ni la solidite.
 Usage : python3 om.py, puis python3 cascade.py >> donnees.md (environ 6 min, commandes Meteo-France)."""
-import json, math, os, time, csv, io, urllib.request, datetime as dt
+import json, math, os, statistics, time, csv, io, urllib.request, datetime as dt
 from zoneinfo import ZoneInfo
 os.environ["TZ"] = "Europe/Paris"; time.tzset()
 import om
@@ -68,8 +68,8 @@ def bias(sid):
     day = [x for t, x in dd if 7 <= t.hour < 17]; night = [x for t, x in dd if not 7 <= t.hour < 17]
     cap = lambda v: max(-5.0, min(5.0, v))
     auto = len(o) >= 48
-    nb = cap(sum(night) / len(night)) if len(night) >= 3 else 0.0
-    db = cap(sum(day) / len(day)) if auto and len(day) >= 10 else nb / 2
+    nb = cap(statistics.median(night)) if len(night) >= 3 else 0.0
+    db = cap(statistics.median(day)) if auto and len(day) >= 10 else nb / 2
     return {"auto": auto, "n": len(dd), "day": db, "night": nb}
 B = {s: bias(s) for s in used}
 
@@ -137,17 +137,13 @@ for p, r, rs in zip(SPOTS, SP, RS):
     elif djg30 >= 50: sud = "froid suffisant, mais fonte au soleil ou redoux"
     elif djg30 >= 30: sud = "froid limité, fragile au soleil"
     else: sud = "🔴 froid insuffisant"
-    sansgel = sum(1 for k in past(5) if k in nights and min(nights[k]) + 0 > 0)
+    nuits5 = [k for k in [today] + past(4) if k in nights]      # 5 dernieres nuits, celle de ce matin comprise
+    sansgel = sum(1 for k in nuits5 if min(nights[k]) > 0)
     tend = "froid" if djgf >= 15 else ("mitigé" if djgf >= 5 else "doux")
     # regles Petzl sur temperatures corrigees
     ds = sorted(days); i0 = ds.index(today)
     def drops(day):
         return [(H[i][0].strftime("%Hh"), max(x[1] for x in H[max(0, i - 18):i + 1]) - H[i][1]) for i in range(len(H)) if H[i][0].date() == day and refroidissement_brutal(H, i)]
-    def run_warm(lst):
-        best = cur = 0
-        for d in lst:
-            cur = cur + 1 if min(days[d]) > 0 else 0; best = max(best, cur)
-        return best
     alerts = []
     for d in ds[i0 + 1:i0 + 7]:
         dr = drops(d)
@@ -155,7 +151,9 @@ for p, r, rs in zip(SPOTS, SP, RS):
             m = max(dr, key=lambda x: x[1]); alerts.append(f"refroidissement brutal {lab(d)} vers {m[0]} (≈{m[1]:.0f} °C en moins de 18 h)")
     cold = [d for d in ds[i0 + 1:i0 + 7] if min(days[d]) < -10]
     if cold: alerts.append(f"froid intense {lab(cold[0])}" + (f" au {lab(cold[-1])}" if len(cold) > 1 else "") + f" (jusqu'à {min(min(days[d]) for d in cold):.0f} °C) : glace cassante")
-    wp = run_warm(ds[max(0, i0 - 5):i0 + 1])
+    wp = cur = 0
+    for k in sorted(nuits5):
+        cur = cur + 1 if min(nights[k]) > 0 else 0; wp = max(wp, cur)
     recent_brutal = any(drops(d) for d in ds[max(0, i0 - 2):i0 + 1])
     tn, tx = min(days[today]), max(days[today])
     qual = qualite_glace(tn, tx, wp, recent_brutal)

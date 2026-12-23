@@ -46,7 +46,7 @@ def bloc(nom, fn, etat):
         print(f"\n## {nom} : n.d. ({type(e).__name__} : {str(e)[:100]})\n")
 def qualite_glace(tn, tx, redoux, brutal):
     if brutal: return "🔴 baisse brutale récente : glace possiblement sous tension"
-    if redoux >= 3: return f"🔴 {redoux} jours sans gel la nuit : décollement possible"
+    if redoux >= 3: return f"🔴 {redoux} nuits de suite sans gel : décollement possible"
     if tn > 0: return "🟠 pas de gel la nuit : glace qui s'humidifie"
     if tn < -10: return "🟠 glace froide et cassante"
     if tx <= 5: return "🟡 pas de choc thermique (ne dit rien de l'épaisseur)"

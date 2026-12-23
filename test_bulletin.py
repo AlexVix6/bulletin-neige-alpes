@@ -81,6 +81,11 @@ json.dump({"results": [{"url": u, "full_content": brut[:-400] + "}]"}]}, open("/
 v = json.loads(brut); v[0]["daily"]["time"][-1] = "2026-12-01"; json.dump({"results": [{"url": u, "full_content": json.dumps(v)}]}, open("/tmp/sec/a.json", "w")); ok("autre jour" in om.ingerer(["/tmp/sec"])["modeles"], "reponse d'un autre jour rejetee")
 def quota(u): raise urllib.error.HTTPError(u, 429, "x", {}, io.BytesIO(b'{"reason":"Daily API request limit exceeded."}'))
 ok(om.telecharger("modeles", quota, lambda s: None) == "quota", "quota journalier reconnu sans insister")
+# dossier des resultats de la tache planifiee
+import glob
+faux_home = "/tmp/home_essai"; d = faux_home + "/.claude/projects/p/s/tool-results"; os.makedirs(d, exist_ok=True)
+json.dump({"results": [{"url": u, "full_content": brut}]}, open(d + "/r.txt", "w"))
+ok(any(".claude/projects" in x for x in om.SOURCES) and om.ingerer([faux_home + "/.claude/projects/*/*/tool-results"]) == {"modeles": "ok"}, "secours : dossier de la tache planifiee trouve")
 # controle avant publication
 from controle import controler
 R = "Repère : x. Un repère n'est pas une garantie : la décision se prend sur place."

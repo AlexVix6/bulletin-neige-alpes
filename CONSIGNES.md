@@ -6,7 +6,7 @@ notion-fetch de la page de config. Recopie les lignes NOM=valeur de son premier 
 
 ## 2. Collecte (ne modifie jamais les scripts)
 1. `python3 om.py`
-2. S'il affiche « MANQUE » : lis chaque URL listée, telle quelle, un appel par URL, l'une après l'autre, avec `_save_result_to_file: true`. Ordre : Parallel web_fetch (full_content), puis Tavily extract (format text), puis Firecrawl scrape (rawHtml, maxAge 0) dès que le précédent refuse ou limite. Puis `python3 om.py --ingerer`. S'il manque encore quelque chose, un seul second tour, puis continue. Ne recopie jamais les données à la main. Si un résultat ne s'enregistre pas en fichier, passe au connecteur suivant.
+2. S'il affiche « MANQUE » : lis chaque URL listée, telle quelle, un appel par URL, UN SEUL À LA FOIS (jamais en parallèle : Parallel refuse au-delà), avec `_save_result_to_file: true`. Ordre : Parallel web_fetch (full_content), puis Tavily extract (format text), puis Firecrawl scrape (rawHtml, maxAge 0) dès que le précédent refuse ou limite. Puis `python3 om.py --ingerer`. S'il répond « aucune trouvee », copie les fichiers de résultats (chemin donné par chaque connecteur) dans `secours/` et relance. S'il manque encore quelque chose, un seul second tour, puis continue. Ne recopie jamais les données à la main. Si un résultat ne s'enregistre pas en fichier, passe au connecteur suivant.
 3. `python3 bulletin_data.py > donnees.md`, puis `python3 cascade.py >> donnees.md` (environ 6 min).
 4. Lis `donnees.md`. Sa section « ETAT DES BLOCS » décide du bandeau « Bulletin partiel ».
 

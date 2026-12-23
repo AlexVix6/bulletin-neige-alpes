@@ -8,7 +8,7 @@ os.environ["TZ"] = "Europe/Paris"; time.tzset()
 from points import MASSIFS, SPOTS, ST
 API = "https://api.open-meteo.com/v1/forecast"
 CACHE, MANQUE = "om_cache", "om_manquants.txt"
-SOURCES = ["/tmp/claude-tool-results", "secours"]      # ou chercher les reponses des connecteurs
+SOURCES = ["/tmp/claude-tool-results", os.path.expanduser("~/.claude/projects/*/*/tool-results"), "secours"]      # ou chercher les reponses des connecteurs
 AGE_MAX_H = 4
 TOUS = [(la, lo, a) for _, la, lo, al in MASSIFS for a in al]
 HAUTS = [(la, lo, a) for _, la, lo, al in MASSIFS for a in al[1:]]

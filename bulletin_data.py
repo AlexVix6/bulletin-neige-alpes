@@ -166,7 +166,7 @@ def b_clim():
             if len(jour) < 20: continue
             v = {}
             T = [r["t"] - 273.15 for r in jour if r.get("t") is not None]; G = [r for r in jour if r.get("raf") is not None]
-            W = [r["ff"] for r in jour if r.get("ff") is not None]; N = [r["sss"] for r in jour if r.get("sss") is not None and r["validity_time"][11:13] == "06"]
+            W = [r["ff"] for r in jour if r.get("ff") is not None]; N = [r["sss"] for r in sorted(jour, key=lambda r: abs(int(r["validity_time"][11:13]) - 6)) if r.get("sss") is not None and abs(int(r["validity_time"][11:13]) - 6) <= 2]
             if T: v["TN"], v["TX"] = min(T), max(T)
             if G: g = max(G, key=lambda r: r["raf"]); v["FXI"], v["DXI"] = g["raf"], g.get("ddraf") or g.get("dd")
             if W: v["FFM"] = sum(W) / len(W)
