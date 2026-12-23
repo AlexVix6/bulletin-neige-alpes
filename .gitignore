@@ -1,0 +1,8 @@
+cles.env
+om_cache/
+om_manquants.txt
+etat.json
+donnees.md
+page.md
+__pycache__/
+secours/
