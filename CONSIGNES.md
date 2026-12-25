@@ -13,8 +13,9 @@ notion-fetch de la page de config. Recopie les lignes NOM=valeur de son premier 
 ## 3. Autres sources
 - WePowder : articles récents (WebFetch), pages la-clusaz et chamonix (firecrawl_scrape). Piège des dates : dans le tableau détaillé, chaque bloc porte le nom de la VEILLE ; vérifie avec la ligne de résumé.
 - Chamonix Météo et Chamoniarde (fil info : firecrawl_scrape, waitFor 5000).
-- Valais : bulletin SLF. Vallée d'Aoste : bulletin régional (AINEVA). Jamais un niveau non lu.
-- Avalanches observées : data-avalanche.org.
+- Valais : bulletin SLF, https://aws.slf.ch/api/bulletin/caaml/fr/json (firecrawl_scrape, rawHtml, maxAge 0, résultat en fichier ; régions « Val d'Entremont - Val Ferret », « Haut Val de Bagnes », « Martigny - Verbier », « Zermatt »). Vallée d'Aoste : https://bollettini.aineva.it/bulletin/latest (firecrawl_scrape, waitFor 8000, maxAge 0). Jamais un niveau non lu.
+- Avalanches observées : https://www.data-avalanche.org/now (firecrawl_scrape, waitFor 8000, maxAge 0). Piège des dates : cette liste peut afficher la VEILLE du vrai jour ; prends la date, l'orientation et l'altitude sur la fiche de chaque événement cité.
+- WebFetch affiche vides les trois pages ci-dessus, et peut demander une autorisation à laquelle personne ne répond le matin.
 - Le mercredi : sorties des 7 derniers jours (Skitour, Camptocamp, Gipfelbuch, Gulliver, Ice-Fall, Ice Climbing Cogne) et section Stations (SnowSure). Les autres jours, garde le texte du mercredi avec sa date.
 - Firecrawl : 12 lectures maximum par bulletin (15 le mercredi), secours Open-Meteo non compris. Note la date de chaque source.
 
@@ -25,8 +26,8 @@ notion-fetch de la page de config. Recopie les lignes NOM=valeur de son premier 
 - Un seul contenu : la page Notion et le bulletin envoyé à Alex disent la même chose.
 
 ## 5. Contrôle, puis publication
-1. Écris la page complète dans `page.md` (titre des encadrés danger : `ARAVIS · 3 – marqué …`, `MONT-BLANC · …`).
+1. Écris la page complète dans `page.md` (aucun encadré danger en tête de page. Dernière puce de « En bref, synthèse » : `- <b>Niveaux d'avalanche</b> (bulletin officiel, date, heure, validité) :`, puis une sous-puce par massif, `  - <b>Aravis</b> : 2 – limité sous 2000 m, 3 – marqué au-dessus`. Le détail, le repère et « Ce qui change » vont dans l'encadré « Avalanche — bulletin officiel » de chaque section).
 2. `python3 controle.py page.md`. Corrige chaque « BLOQUANT » et relance. Ne publie JAMAIS avec une erreur bloquante : après 3 essais, laisse la page en l'état et préviens Alex.
 3. Publie `page.md` sur la page Notion publique (replace_content ; ne touche ni au titre, ni à l'icône, ni à la couverture ; garde le mini-lexique et le lien Historique).
 4. Archive selon la procédure HISTORIQUE. « Observé » se lit dans le tableau « Les 10 derniers jours », jamais dans une variation de plusieurs jours.
-5. Envoie à Alex, une seule fois (SendUserMessage), la synthèse : les deux encadrés danger, la météo, ce qui change, ce qui a manqué ce matin, et le lien de la page. Réponse finale : une ligne.
+5. Envoie à Alex, une seule fois (SendUserMessage), la synthèse : les niveaux d'avalanche des Aravis et du Mont-Blanc (niveau, où, quoi, tendance du lendemain, repère), la météo, ce qui change, ce qui a manqué ce matin, et le lien de la page. Réponse finale : une ligne.

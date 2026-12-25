@@ -89,11 +89,23 @@ ok(any(".claude/projects" in x for x in om.SOURCES) and om.ingerer([faux_home + 
 # controle avant publication
 from controle import controler
 R = "Repère : x. Un repère n'est pas une garantie : la décision se prend sur place."
-def page(m1="3 – marqué", tete=""): return tete + "".join(f"<callout>**{m} · {m1} au-dessus de 1800 m, 2 – limité en dessous**\nDemain jeudi : 3 – marqué\n{R}</callout>" for m in ("ARAVIS", "MONT-BLANC")) + "<callout>Météo : prochaines éclaircies\nbeau</callout>"
-b = {"r1": "2", "r2": "3", "alt": "1800"}; plein = {"manque": [], "bera": {"Aravis": b, "Mont-Blanc": b}}
+def page(m1="3 – marqué", tete="", fin="", s1=None):
+    N = lambda x: f"2 – limité sous 1800 m, {x} au-dessus"
+    return (tete + "<callout>\n<b>En bref, synthèse :</b>\n\n- <b>Dimanche</b> : froid\n- <b>Niveaux d'avalanche</b> (bulletin) :\n"
+        + "".join(f"  - <b>{m}</b> : {N(s1 or m1)}\n" for m in ("Aravis", "Mont-Blanc")) + fin + "</callout>\n<callout>Météo : prochaines éclaircies\nbeau</callout>\n"
+        + "".join(f"\n---\n\n🏔️ Massif {m}\n\n<callout>\n<b>Avalanche — bulletin officiel</b>\n{N(m1)}\n- Tendance jeudi : 4 – fort\n{R}</callout>\n" for m in ("des Aravis", "du Mont-Blanc")))
+b = {"r1": "2", "r2": "3", "alt": "1800", "j2": "4"}; plein = {"manque": [], "bera": {"Aravis": b, "Mont-Blanc": b}}
 ok(controler(page(), plein) == ([], []), "controle : page conforme acceptee")
 ok(controler(page("4 – fort"), plein)[0], "controle : mauvais niveau bloque")
+ok(controler(page(s1="1 – faible"), plein)[0], "controle : mauvais niveau dans la seule synthese bloque")
+ok(controler(page(tete="<callout>ARAVIS · 3 – marqué</callout>"), plein)[0], "controle : encadre danger en tete de page bloque")
+ok(controler(page(fin="- <b>Autre</b> : x\n"), plein)[0], "controle : niveaux ailleurs qu'en derniere puce bloque")
+ok(controler(page().replace("la décision se prend sur place", ""), plein)[0], "controle : repere absent des sections bloque")
+evo = {"manque": [], "bera": {"Aravis": {**b, "e1": "3"}, "Mont-Blanc": b}}
+ok(controler(page(), evo)[0], "controle : evolution dans la journee oubliee bloque")
+ok(controler(page().replace("sous 1800 m", "sous 1800 m évoluant en 3 – marqué"), evo) == ([], []), "controle : evolution ecrite acceptee")
+ok(controler(page(), {"manque": [], "bera": {"Aravis": None, "Mont-Blanc": b}})[0], "controle : niveau affiche sans bulletin lu bloque")
 ok(controler(page(), {**plein, "manque": ["Meteoblue"]})[0], "controle : bulletin partiel sans bandeau bloque")
-ok(controler(page().replace("beau", "beau pour le ski"), plein)[0], "controle : encadre meteo qui parle de ski bloque")
+ok(controler(page().replace("beau<", "beau pour le ski<"), plein)[0], "controle : encadre meteo qui parle de ski bloque")
 ok(controler(page() + "CLESECRETE123", plein, ["CLESECRETE123"])[0], "controle : cle API bloquee")
 print("\nTous les tests passent.")

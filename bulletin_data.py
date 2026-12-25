@@ -59,7 +59,7 @@ def b_bera():
         rk, pe, sa = c.find("RISQUE"), c.find("PENTE"), x.find("STABILITE/SitAvalTyp")
         if rk is None:
             print(f"### {nom} : bulletin lu mais sans niveau de risque : n.d.\n"); continue
-        BERAJ[nom] = {"date": x.get("DATEBULLETIN", "")[:16], "validite": x.get("DATEVALIDITE", "")[:16], "r1": rk.get("RISQUE1"), "r2": rk.get("RISQUE2") or "", "alt": rk.get("ALTITUDE") or "", "j2": rk.get("RISQUEMAXIJ2") or ""}
+        BERAJ[nom] = {"date": x.get("DATEBULLETIN", "")[:16], "validite": x.get("DATEVALIDITE", "")[:16], "r1": rk.get("RISQUE1"), "r2": rk.get("RISQUE2") or "", "alt": rk.get("ALTITUDE") or "", "j2": rk.get("RISQUEMAXIJ2") or "", "e1": rk.get("EVOLURISQUE1") or "", "e2": rk.get("EVOLURISQUE2") or ""}
         hs = {}
         for nv in x.findall("ENNEIGEMENT/NIVEAU"):
             try: hs[int(nv.get("ALTI"))] = max(float(nv.get("N") or 0), float(nv.get("S") or 0))
@@ -69,13 +69,14 @@ def b_bera():
             niv = f"{NIVM.get(rk.get('RISQUE1'), rk.get('RISQUE1'))} sous {rk.get('ALTITUDE')} m, {NIVM.get(rk.get('RISQUE2'), rk.get('RISQUE2'))} au-dessus"
         else:
             niv = NIVM.get(rk.get("RISQUE1"), rk.get("RISQUE1"))
-        evo = " ; ".join(v for v in (rk.get("EVOLURISQUE1"), rk.get("EVOLURISQUE2")) if v)
+        evo = " ; ".join(f"{NIVM.get(rk.get(k), rk.get(k))} dans la journee {rk.get(z) or '(toutes altitudes)'}" for k, z in (("EVOLURISQUE1", "LOC1"), ("EVOLURISQUE2", "LOC2")) if rk.get(k))
+        com = f" ; texte officiel : « {rk.get('COMMENTAIRE')} »" if rk.get("COMMENTAIRE") else ""
         rose = [fr for k, fr in ORI if pe is not None and pe.get(k) == "true"]
         rose = "toutes orientations" if len(rose) == 8 else (", ".join(rose) if rose else "aucune indiquee")
         if pe is not None and pe.get("COMMENTAIRE"): rose += f" ({pe.get('COMMENTAIRE')})"
         sat = ", ".join(f"{SATM.get(v, '?')} (code {v})" for v in ((sa.get("SAT1"), sa.get("SAT2")) if sa is not None else ()) if v)
         print(f"### {nom} : bulletin du {x.get('DATEBULLETIN', '')[:16]}, valable jusqu'au {x.get('DATEVALIDITE', '')[:16]}")
-        print(f"- Risque : {niv}{' ; evolution : ' + evo if evo else ''} ; max demain {NIVM.get(rk.get('RISQUEMAXIJ2'), rk.get('RISQUEMAXIJ2'))} ({tx(c, 'CommentaireRisqueJ2')})")
+        print(f"- Risque : {niv}{' ; evolution : ' + evo if evo else ''}{com} ; max demain {NIVM.get(rk.get('RISQUEMAXIJ2'), rk.get('RISQUEMAXIJ2'))} ({tx(c, 'CommentaireRisqueJ2')})")
         print(f"- Rose des pentes : {rose}")
         print(f"- Situation avalancheuse typique : {sat or 'n.d.'} ; {tx(x, 'STABILITE/TITRE')}")
         if nom in ("Aravis", "Mont-Blanc"):
