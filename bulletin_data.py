@@ -79,7 +79,7 @@ def b_bera():
         print(f"- Risque : {niv}{' ; evolution : ' + evo if evo else ''}{com} ; max demain {NIVM.get(rk.get('RISQUEMAXIJ2'), rk.get('RISQUEMAXIJ2'))} ({tx(c, 'CommentaireRisqueJ2')})")
         print(f"- Rose des pentes : {rose}")
         print(f"- Situation avalancheuse typique : {sat or 'n.d.'} ; {tx(x, 'STABILITE/TITRE')}")
-        if nom in ("Aravis", "Mont-Blanc"):
+        if nom in ("Aravis", "Mont-Blanc", "Beaufortain"):
             print(f"- Resume : {tx(c, 'RESUME')}")
             print(f"- Stabilite : {tx(x, 'STABILITE/TEXTESANSTITRE')}")
             print(f"- Qualite de la neige : {tx(x, 'QUALITE/TEXTE')}")
@@ -376,7 +376,7 @@ def b_nivologie():
     print("## Lecture nivologique (problemes avalanche probables, estimation par regles a partir des modeles)")
     print("Regles inspirees de F. Cabot, Neige et avalanches (Glenat, Meteo-France / ANENA). Ne remplace pas le BERA : si le BERA dit autre chose, le BERA fait foi.\n")
     for n, la, lo, al in MASSIFS:
-        detail = n in ("Aravis", "Mont-Blanc")
+        detail = n in ("Aravis", "Mont-Blanc", "Beaufortain")
         print(f"### {n}")
         for a in al[1:]:
             h = NIVO[(n, a)]
@@ -454,7 +454,8 @@ def b_modeles():
 
 MB_KEY = os.environ.get("METEOBLUE_APIKEY", "")
 MB_POINTS = [("Aravis", "col des Aravis", 45.87, 6.46, 1500), ("Aravis", "sommets", 45.9, 6.47, 2500),
-             ("Mont-Blanc", "vallee de Chamonix", 45.92, 6.87, 1100), ("Mont-Blanc", "haute montagne", 45.88, 6.89, 3800)]
+             ("Mont-Blanc", "vallee de Chamonix", 45.92, 6.87, 1100), ("Mont-Blanc", "haute montagne", 45.88, 6.89, 3800),
+             ("Beaufortain", "Areches", 45.69, 6.57, 1500), ("Beaufortain", "sommets", 45.68, 6.6, 2700)]
 PICTO = {1: "☀️ grand beau", 2: "🌤️ soleil, quelques nuages", 3: "⛅ partiellement nuageux", 4: "☁️ couvert",
          5: "🌫️ brouillard", 6: "🌧️ couvert, pluie", 7: "🌦️ averses", 8: "⛈️ averses orageuses", 9: "🌨️ couvert, neige",
          10: "🌨️ averses de neige", 11: "🌧️ pluie et neige mêlées", 12: "🌧️ couvert, faible pluie", 13: "🌨️ couvert, faible neige",
@@ -464,7 +465,7 @@ sat = today + dt.timedelta(days=(5 - wd) % 7) if wd != 6 else today - dt.timedel
 WE = [sat.isoformat(), (sat + dt.timedelta(days=1)).isoformat()]
 MBD = {}
 def b_meteoblue():
-    run = None; MBD.clear()
+    run = None; MBD.clear(); suite = []
     print(f"## Meteo du week-end (Meteoblue) : sam. {WE[0][8:10]}/{WE[0][5:7]} et dim. {WE[1][8:10]}/{WE[1][5:7]}")
     print("Vent en km/h. Previsibilite = confiance Meteoblue (%). Part de neige = part des precipitations tombant en neige a cette altitude.\n")
     print("| Massif | Point (alt.) | Jour | Ciel | Precip. (proba) | Part de neige | Tmin/Tmax | Vent moyen / rafales max | Previsibilite |")
@@ -488,6 +489,11 @@ def b_meteoblue():
                 except ValueError: return "n.d. (unite inconnue)"
             tt = [x[:10] for x in t["time"]]; wt = w.get("time", [])
             MBD[(m, nom, alt)] = (tt, t)
+            for day in J[1:7]:
+                if day not in tt: continue
+                i = tt.index(day); g = w["gust_max"][wt.index(day)] if day in wt and w.get("gust_max") else None
+                suite.append(f"| {m} | {nom} ({alt} m) | {lab(day)} | {PICTO.get(t['pictocode'][i], 'n.d.')} | {t['precipitation'][i]:.1f} mm ({t['precipitation_probability'][i]} %) | "
+                             f"{f(t['temperature_min'][i])}/{f(t['temperature_max'][i])} °C | {vit(t['windspeed_mean'][i])} / {vit(g) if g is not None else 'n.d.'} | {t['predictability'][i]} % |")
             for k, day in enumerate(WE):
                 if day not in tt:
                     print(f"| {m} | {nom} ({alt} m) | {'sam.' if k == 0 else 'dim.'} | n.d. | | | | | |"); continue
@@ -499,6 +505,9 @@ def b_meteoblue():
                       f"{f(t['temperature_min'][i])}/{f(t['temperature_max'][i])} °C | {vit(t['windspeed_mean'][i])} / {vit(g)} | {t['predictability'][i]} % |")
         except Exception as e:
             print(f"| {m} | {nom} ({alt} m) | sam./dim. | ECHEC Meteoblue : {type(e).__name__} {getattr(e, "code", "")} | | | | | |")
+    if suite:
+        print("\n### Meteoblue, jour par jour (J+1 a J+6)\n| Massif | Point (alt.) | Jour | Ciel | Precip. (proba) | Tmin/Tmax | Vent moyen / rafales max | Previsibilite |\n|---|---|---|---|---|---|---|---|")
+        print("\n".join(suite))
     print(f"\nRun Meteoblue : {run} UTC\n")
     if not MBD: raise RuntimeError("Meteoblue injoignable")
 

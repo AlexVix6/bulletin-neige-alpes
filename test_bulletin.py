@@ -53,6 +53,8 @@ ok(l.rstrip().endswith("| 24.0 |"), "cumul de pluie sur 24 h et non 96")
 hier = B.lab(B.H10[-1]); lh = [x for x in s.split("\n") if x.startswith(f"| {hier} |")]
 ok(lh and all(" – / – " not in x for x in lh), "hier rempli avec les mesures horaires : " + lh[0][:140])
 ok("18 / 72" in s, "vent Meteoblue converti depuis m/s (5 -> 18, 20 -> 72 km/h)")
+ok("### Meteoblue, jour par jour" in s and s.count("| Beaufortain | Areches (1500 m) | ") >= 7, "Meteoblue jour par jour, Beaufortain compris")
+ok(s.split("### Beaufortain : bulletin")[1].split("###")[0].count("- Stabilite :") == 1, "bulletin avalanche detaille pour le Beaufortain")
 UNITE = "kmh"; et, s = lancer(); ok("| 5 / 20 |" in s, "unite km/h respectee"); UNITE = None; et, s = lancer(); ok("unite inconnue" in s, "unite absente -> n.d."); UNITE = "ms-1"
 BERA_KO = {"3"}; et, s = lancer(); ok(B.BERAJ["Mont-Blanc"] is None and B.BERAJ["Aravis"]["r2"] == "3", "un massif en panne n'arrete pas les autres"); BERA_KO = set()
 PAQUET_ERREUR = True; et, s = lancer(); ok(et["obs"] != "ok" and et["tab"] == "ok" and et["hist"] == "ok", "paquet Meteo-France en erreur : le reste continue"); PAQUET_ERREUR = False
