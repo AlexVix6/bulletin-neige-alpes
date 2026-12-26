@@ -454,7 +454,7 @@ def b_modeles():
 
 MB_KEY = os.environ.get("METEOBLUE_APIKEY", "")
 MB_POINTS = [("Aravis", "col des Aravis", 45.87, 6.46, 1500), ("Aravis", "sommets", 45.9, 6.47, 2500),
-             ("Mont-Blanc", "vallee de Chamonix", 45.92, 6.87, 1100), ("Mont-Blanc", "haute montagne", 45.88, 6.89, 3800),
+             ("Mont-Blanc", "vallee de Chamonix", 45.92, 6.87, 1100), ("Mont-Blanc", "haute montagne", 45.88, 6.89, 3800), ("Mont-Blanc", "Index - Aiguille de la Gliere", 45.970, 6.866, 2500),
              ("Beaufortain", "Areches", 45.69, 6.57, 1500), ("Beaufortain", "sommets", 45.68, 6.6, 2700)]
 PICTO = {1: "☀️ grand beau", 2: "🌤️ soleil, quelques nuages", 3: "⛅ partiellement nuageux", 4: "☁️ couvert",
          5: "🌫️ brouillard", 6: "🌧️ couvert, pluie", 7: "🌦️ averses", 8: "⛈️ averses orageuses", 9: "🌨️ couvert, neige",
